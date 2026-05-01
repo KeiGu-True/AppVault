@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AppVault - Alternative Apps</title>
+
+<style>
+body{
+font-family:Arial,sans-serif;
+background:#111827;
+color:white;
+margin:0;
+padding:20px;
+}
+
+.container{
+max-width:700px;
+margin:auto;
+}
+
+/* HEADER */
+header{
+text-align:center;
+margin-bottom:10px;
+}
+
+h1{
+margin-bottom:5px;
+}
+
+.subtitle{
+color:#9ca3af;
+font-size:13px;
+}
+
+/* FILTER BUTTONS */
+.buttons{
+text-align:center;
+margin:15px 0;
+}
+
+button{
+margin:5px;
+padding:8px 12px;
+border:none;
+border-radius:8px;
+background:#1f2937;
+color:white;
+cursor:pointer;
+}
+
+button:hover{
+background:#2563eb;
+}
+
+/* SEARCH */
+input{
+width:100%;
+padding:12px;
+margin:10px 0 20px;
+border:none;
+border-radius:10px;
+font-size:16px;
+outline:none;
+}
+
+/* CARD */
+.card{
+background:#1f2937;
+padding:15px;
+border-radius:15px;
+margin-bottom:15px;
+box-shadow:0 4px 10px rgba(0,0,0,0.3);
+transition:0.2s;
+}
+
+.card:hover{
+transform:scale(1.02);
+}
+
+.card h2{
+margin:0;
+font-size:20px;
+}
+
+.card small{
+color:#9ca3af;
+display:block;
+margin-top:5px;
+}
+
+a{
+display:block;
+text-align:center;
+margin-top:10px;
+padding:10px;
+background:#2563eb;
+color:white;
+text-decoration:none;
+border-radius:10px;
+}
+
+a:hover{
+background:#1d4ed8;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+<h1>AppVault</h1>
+<div class="subtitle">Discover apps not available on Google Play Store</div>
+</header>
+
+<!-- FILTER BUTTONS -->
+<div class="buttons">
+<button onclick="filterCategory('All')">All</button>
+<button onclick="filterCategory('APK Downloads')">APK</button>
+<button onclick="filterCategory('Open Source Store')">Open Source</button>
+<button onclick="filterCategory('Streaming App')">Streaming</button>
+<button onclick="filterCategory('GitHub')">GitHub</button>
+</div>
+
+<input type="text" id="search" placeholder="Search apps..." onkeyup="filterApps()">
+
+<div id="appList"></div>
+
+</div>
+
+<script>
+const apps = [
+{name:"Aptoide", category:"Alternative Store", type:"Website", link:"https://en.aptoide.com/", description:"Alternative app store where users can download free apps and games outside Google Play."},
+
+{name:"APKMirror", category:"APK Downloads", type:"Website", link:"https://www.apkmirror.com/", description:"Trusted APK repository for safe Android app downloads and updates."},
+
+{name:"APKPure", category:"APK Downloads", type:"APK Website", link:"https://apkpure.com/", description:"Popular APK download site offering older versions and region-locked apps."},
+
+{name:"Aurora Store", category:"Play Store Alternative", type:"GitHub/Client", link:"https://auroraoss.com/", description:"Open-source Play Store client that lets you download apps anonymously without Google account."},
+
+{name:"F-Droid", category:"Open Source Store", type:"APK Store", link:"https://f-droid.org/", description:"App store dedicated to free and open-source Android apps with no tracking or ads."},
+
+{name:"HappyMod", category:"Mod Apps", type:"APK Website", link:"https://happymod.com/", description:"Platform offering modified Android apps and games with unlocked features."},
+
+{name:"Loklok", category:"Streaming App", type:"Website/APK", link:"https://lokloktv.com/download.html", description:"Streaming platform for movies and TV shows with free access content."},
+
+{name:"Softonic", category:"App Downloads", type:"Website", link:"https://en.softonic.com/", description:"Software download site providing apps for Android, Windows, and more."},
+
+{name:"TapTap", category:"Games", type:"Website", link:"https://www.taptap.io/", description:"Global game community and store for discovering and downloading mobile games."},
+
+{name:"Uptodown", category:"APK Downloads", type:"APK Website", link:"https://www.uptodown.com/", description:"App store alternative offering APK downloads and app version history."},
+
+{name:"AppLounge", category:"Play Store Alternative", type:"GitHub Project", link:"https://app-lounge.github.io/", description:"Open-source app store client that replaces Google Play with privacy-focused access."},
+
+{name:"Aurora Droid", category:"F-Droid Client", type:"APK Store", link:"https://auroraoss.com/", description:"F-Droid based app client for downloading free and open-source apps easily."},
+
+{name:"Fossify Apps", category:"Open Source Apps", type:"GitHub", link:"https://github.com/FossifyOrg", description:"Collection of privacy-friendly open-source Android apps without ads or tracking."},
+
+{name:"NewPipe", category:"YouTube Alternative", type:"GitHub/APK", link:"https://newpipe.net/", description:"Lightweight YouTube client that plays videos without ads or Google services."},
+
+{name:"LibreTube", category:"YouTube Client", type:"GitHub/APK", link:"https://libretube.dev/", description:"Privacy-focused YouTube frontend that blocks ads and trackers."},
+
+{name:"Seal", category:"Video Downloader", type:"GitHub APK", link:"https://github.com/JunkFood02/Seal", description:"Open-source tool for downloading videos and audio from multiple platforms."},
+
+{name:"SkyTube", category:"YouTube Alternative", type:"APK/GitHub", link:"https://skytube-app.com/", description:"YouTube alternative app that allows ad-free video watching and subscriptions."},
+
+{name:"Termux", category:"Developer Tools", type:"APK", link:"https://termux.dev/", description:"Linux terminal emulator for Android used for coding, hacking, and automation."},
+
+{name:"ViMusic", category:"Music Streaming", type:"GitHub APK", link:"https://github.com/vfsfitvnm/ViMusic", description:"Free music streaming app that plays songs from YouTube Music without ads."},
+
+{name:"Infinity for Reddit", category:"Reddit Client", type:"GitHub APK", link:"https://github.com/Docile-Alligator/Infinity-For-Reddit", description:"Smooth and ad-free Reddit client with better UI and customization options."}
+];
+
+// SORT A-Z
+apps.sort((a, b) => a.name.localeCompare(b.name));
+
+function showApps(list){
+const appList = document.getElementById("appList");
+appList.innerHTML = "";
+
+list.forEach(app=>{
+appList.innerHTML += `
+<div class="card">
+<h2>${app.name}</h2>
+
+<small>${app.category}</small>
+
+<p style="color:#d1d5db;font-size:14px;margin-top:8px;text-align:left;">
+${app.description}
+</p>
+
+<p style="color:#60a5fa;font-size:12px;margin-top:5px;">
+Type: ${app.type}
+</p>
+
+<a href="${app.link}" target="_blank">Visit</a>
+</div>
+`;
+});
+}
+
+// SEARCH
+function filterApps(){
+const search = document.getElementById("search").value.toLowerCase();
+
+const filtered = apps.filter(app =>
+app.name.toLowerCase().includes(search) ||
+app.category.toLowerCase().includes(search)
+);
+
+showApps(filtered);
+}
+
+// CATEGORY FILTER
+function filterCategory(type){
+if(type === "All"){
+showApps(apps);
+return;
+}
+
+const filtered = apps.filter(app =>
+app.category.toLowerCase().includes(type.toLowerCase())
+);
+
+showApps(filtered);
+}
+
+showApps(apps);
+</script>
+
+</body>
+  </html>
